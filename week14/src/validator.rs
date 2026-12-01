@@ -43,8 +43,44 @@ impl fmt::Display for PasswordStrength {
 ///   3–4 → Medium
 ///   5–6 → Strong
 ///   7   → VeryStrong
-pub fn validate_strength(_password: &str) -> PasswordStrength {
-    todo!("Implement validate_strength")
+pub fn validate_strength(password: &str) -> PasswordStrength {
+    let mut score = 0;
+    let length = password.chars().count();
+
+    if length >= 8 {
+        score += 1;
+    }
+
+    if length >= 12 {
+        score += 1;
+    }
+
+    if length >= 16 {
+        score += 1;
+    }
+
+    if password.chars().any(|c| c.is_ascii_lowercase()) {
+        score += 1;
+    }
+
+    if password.chars().any(|c| c.is_ascii_uppercase()) {
+        score += 1;
+    }
+
+    if password.chars().any(|c| c.is_ascii_digit()) {
+        score += 1;
+    }
+
+    if password.chars().any(|c| !c.is_alphanumeric()) {
+        score += 1;
+    }
+
+    match score {
+        0..=2 => PasswordStrength::Weak,
+        3..=4 => PasswordStrength::Medium,
+        5..=6 => PasswordStrength::Strong,
+        _ => PasswordStrength::VeryStrong,
+    }
 }
 
 /// Returns `true` if `password` matches a common weak pattern.
@@ -52,8 +88,19 @@ pub fn validate_strength(_password: &str) -> PasswordStrength {
 /// Check for these patterns (case-insensitive):
 ///   - All characters are the same (e.g. "aaaa", "1111")
 ///   - The password is one of the 10 common passwords listed in COMMON_PASSWORDS
-pub fn check_common_patterns(_password: &str) -> bool {
-    todo!("Implement check_common_patterns")
+pub fn check_common_patterns(password: &str) -> bool {
+    let lowercase = password.to_lowercase();
+
+    if COMMON_PASSWORDS.contains(&lowercase.as_str()) {
+        return true;
+    }
+
+    let mut chars = lowercase.chars();
+
+    match chars.next() {
+        Some(first) => chars.all(|c| c == first),
+        None => false,
+    }
 }
 
 /// Estimates the Shannon entropy of `password` in bits.
@@ -67,8 +114,31 @@ pub fn check_common_patterns(_password: &str) -> bool {
 ///   + any non-alphanumeric  → 94
 ///
 /// Use `f64::log2(charset_size as f64) * length as f64`.
-pub fn calculate_entropy(_password: &str) -> f64 {
-    todo!("Implement calculate_entropy")
+pub fn calculate_entropy(password: &str) -> f64 {
+    if password.is_empty() {
+        return 0.0;
+    }
+
+    let length = password.chars().count();
+    let mut charset_size = 0;
+
+    if password.chars().any(|c| c.is_ascii_lowercase()) {
+        charset_size += 26;
+    }
+
+    if password.chars().any(|c| c.is_ascii_uppercase()) {
+        charset_size += 26;
+    }
+
+    if password.chars().any(|c| c.is_ascii_digit()) {
+        charset_size += 10;
+    }
+
+    if password.chars().any(|c| !c.is_ascii_alphanumeric()) {
+        charset_size += 32;
+    }
+
+    f64::log2(charset_size as f64) * length as f64
 }
 
 /// Ten common passwords to flag as weak patterns.
